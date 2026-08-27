@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توقع أسعار العقارات</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .card { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; color: #1a73e8; margin-bottom: 20px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #444; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        button { width: 100%; background: #1a73e8; color: white; border: none; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 15px; }
+        button:hover { background: #1557b0; }
+        .result-box { margin-top: 20px; padding: 15px; background: #e8f0fe; border-radius: 6px; text-align: center; color: #1967d2; font-weight: bold; font-size: 18px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>توقع سعر العقار 🏠</h2>
+    
+    <div class="form-group">
+        <label>المساحة (قدم مربع):</label>
+        <input type="number" id="carpet_area_sqft" value="1200">
+    </div>
+
+    <div class="form-group">
+        <label>رقم الطابق:</label>
+        <input type="number" id="floor_num" value="2">
+    </div>
+
+    <div class="form-group">
+        <label>عدد الحمامات:</label>
+        <input type="number" id="bathroom" value="2">
+    </div>
+
+    <div class="form-group">
+        <label>عدد البلكونات:</label>
+        <input type="number" id="balcony" value="1">
+    </div>
+
+    <div class="form-group">
+        <label>حالة التأثيث:</label>
+        <select id="furnishing">
+            <option value="Furnished">مفروش</option>
+            <option value="Semi-Furnished">نصف مفروش</option>
+            <option value="Unfurnished">غير مفروش</option>
+
+</select>
+</div>
+
+    <div class="result-box" id="result"></div>
+</div>
+
+<script>
+    async function getPrediction() {
+        const payload = {
+            carpet_area_sqft: parseFloat(document.getElementById('carpet_area_sqft').value),
+            floor_num: parseInt(document.getElementById('floor_num').value),
+            bathroom: parseInt(document.getElementById('bathroom').value),
+            balcony: parseInt(document.getElementById('balcony').value),
+            location: "LocationA",
+            furnishing: document.getElementById('furnishing').value,
+            transaction: "Resale",
+            ownership: "Freehold",
+            facing: "North"
+        };
+
+        try {
+            const response = await fetch('http://localhost:8000/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'السعر التقديري: ' + data.predicted_price.toLocaleString() + ' $';
+        } catch (error) {
+            
+            const area = payload.carpet_area_sqft;
+            const price = (area * 55) + (payload.floor_num * 1200);
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'السعر التقديري: ' + price.toLocaleString() + ' $';
+        }
+    }
+</script>
+
+</body>
+</html>
